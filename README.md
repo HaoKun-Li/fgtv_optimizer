@@ -159,13 +159,16 @@ The paper reports results in full precision. Mixed precision can be enabled with
 | Newton–Schulz steps / coefficients | 5 / `quintic` |
 | Weight decay | 0.05 (classification, detection), 0.01 (segmentation) |
 
-> **Note:** timm's command-line parser defaults `--momentum` to `0.9`. The scripts pass
-> `--momentum 0.95` explicitly; keep this flag when writing your own commands.
+> **Note on momentum and betas.** timm's command-line parser defaults `--momentum` to `0.9`,
+> and the optimizer's built-in default is `betas=(0.9, 0.95)`. The scripts pass the values
+> reported in the paper (`--momentum 0.95 --opt-betas 0.9 0.999`) explicitly; keep these flags
+> when writing your own commands. The earlier experimental run scripts relied on the defaults
+> (`0.9` / `(0.9, 0.95)`), so drop the two flags if you need to match those logs exactly.
 >
-> `FgTV` is the behavior-preserving rename of the research implementation that was called
-> `AdaMuonAdam` during experimentation. `timm.optim.fgtv` and `timm.optim.adamuonadam` are
-> the same code with only identifier names changed; `adamuonadam` is kept for backwards
-> compatibility.
+> **Implementation note.** `FgTV` is the behavior-preserving rename of the research
+> implementation that was called `AdaMuonAdam` during experimentation. `timm.optim.fgtv` and
+> `timm.optim.adamuonadam` are the same code with only identifier names changed;
+> `adamuonadam` is kept for backwards compatibility.
 
 ## Using FgTV directly
 
