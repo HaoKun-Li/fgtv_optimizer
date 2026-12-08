@@ -9,7 +9,7 @@ and parameter groups with 'simple=True' set. NAMO-D applies the same adaptation 
 Based on:
 - The reference NAMO implementation (Zhang, Liu, Schaeffer)
 - Keller Jordan's Muon https://github.com/KellerJordan/Muon
-- Existing timm Muon / AdaMuonAdam implementations
+- Existing timm Muon implementations
 
 Hacked together for timm.
 """

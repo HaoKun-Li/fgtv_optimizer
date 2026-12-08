@@ -164,11 +164,6 @@ The paper reports results in full precision. Mixed precision can be enabled with
 > reported in the paper (`--momentum 0.95 --opt-betas 0.9 0.999`) explicitly; keep these flags
 > when writing your own commands. The earlier experimental run scripts relied on the defaults
 > (`0.9` / `(0.9, 0.95)`), so drop the two flags if you need to match those logs exactly.
->
-> **Implementation note.** `FgTV` is the behavior-preserving rename of the research
-> implementation that was called `AdaMuonAdam` during experimentation. `timm.optim.fgtv` and
-> `timm.optim.adamuonadam` are the same code with only identifier names changed;
-> `adamuonadam` is kept for backwards compatibility.
 
 ## Using FgTV directly
 
@@ -237,8 +232,7 @@ python train.py ... --opt fgtv --opt-kwargs k_decay=0.5
 fgtv_optimizer/
 ├── timm/                          # vendored timm with the FgTV optimizer
 │   └── optim/
-│       ├── fgtv.py                # FgTV (renamed AdaMuonAdam, same implementation)
-│       ├── adamuonadam.py         # original research name, kept unchanged
+│       ├── fgtv.py                # FgTV optimizer
 │       ├── muon.py                # Newton–Schulz and parameter routing helpers
 │       └── _optim_factory.py      # registers `--opt fgtv`
 ├── train.py                       # timm training entry point (+ total-step injection)

@@ -40,7 +40,6 @@ from .radam import RAdamLegacy
 from .rmsprop_tf import RMSpropTF
 from .sgdp import SGDP
 from .sgdw import SGDW
-from .adamuonadam import AdaMuonAdam
 from .adamuon import AdaMuon
 from .adamuonsophia import AdaMuonSophia
 from .sophiamuon import SophiaMuon
@@ -915,14 +914,6 @@ def _register_other_optimizers(registry: OptimizerRegistry) -> None:
                 'alpha_min': 0.1,
                 'k_decay': 3.0,
             },
-        ),
-        OptimInfo(
-            name='adamuonadam',
-            opt_class=AdaMuonAdam,
-            description='MomentUm Orthogonalized by Newton-schulz with AdamW fallback for 1D params',
-            has_momentum=True,
-            has_eps=True,
-            has_betas=True,
         ),
         OptimInfo(
             name='adamuonsophia',

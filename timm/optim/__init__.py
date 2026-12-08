@@ -22,7 +22,6 @@ from .radam import RAdamLegacy
 from .rmsprop_tf import RMSpropTF
 from .sgdp import SGDP
 from .sgdw import SGDW
-from .adamuonadam import AdaMuonAdam
 from .adamuon import AdaMuon
 from .adamuonsophia import AdaMuonSophia
 from .sophiamuon import SophiaMuon

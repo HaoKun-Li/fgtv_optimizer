@@ -301,7 +301,7 @@ def _build_params_dict_single(weight, bias, **kwargs):
 # versions; they are covered by their own scripts/tests instead.
 _EXCLUDED_OPTIMIZERS = (
     'fused*', 'bnb*', 'kron*',
-    'adamuonadam', 'fgtv', 'adamuonsophia', 'olion', 'clambw', 'cnadamw', 'cnadamc', 'nadamlegacy',
+    'fgtv', 'adamuonsophia', 'olion', 'clambw', 'cnadamw', 'cnadamc', 'nadamlegacy',
     'cadamc', 'cadafactorbvc', 'claprop', 'adafactor', 'cadafactor',
 )
 

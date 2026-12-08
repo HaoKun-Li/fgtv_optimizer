@@ -1041,8 +1041,8 @@ def main():
         **scheduler_kwargs(args, decreasing_metric=decreasing_metric),
         updates_per_epoch=updates_per_epoch,
     )
-    # FgTV / AdaMuonAdam read the total number of iterations from the param groups to build
-    # their alpha schedule.
+    # FgTV reads the total number of iterations from the param groups to build its
+    # alpha schedule.
     if 'total_steps' in getattr(optimizer, 'defaults', {}):
         total_steps = num_epochs * updates_per_epoch
         for group in optimizer.param_groups:
