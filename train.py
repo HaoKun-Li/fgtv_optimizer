@@ -1041,13 +1041,14 @@ def main():
         **scheduler_kwargs(args, decreasing_metric=decreasing_metric),
         updates_per_epoch=updates_per_epoch,
     )
-    # FgTV (and other time-varying optimizers) need the total number of iterations for
-    # their interpolation schedule.
-    if hasattr(optimizer, 'set_total_steps'):
-        optimizer.set_total_steps(num_epochs * updates_per_epoch)
+    # FgTV / AdaMuonAdam read the total number of iterations from the param groups to build
+    # their alpha schedule.
+    if 'total_steps' in getattr(optimizer, 'defaults', {}):
+        total_steps = num_epochs * updates_per_epoch
+        for group in optimizer.param_groups:
+            group['total_steps'] = total_steps
         if utils.is_primary(args):
-            _logger.info(
-                f'Set optimizer interpolation schedule to {num_epochs * updates_per_epoch} total steps.')
+            _logger.info(f'Set optimizer alpha schedule to {total_steps} total steps.')
     start_epoch = 0
     if args.start_epoch is not None:
         # a specified start_epoch will always override the resume epoch

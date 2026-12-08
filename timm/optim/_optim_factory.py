@@ -911,12 +911,9 @@ def _register_other_optimizers(registry: OptimizerRegistry) -> None:
             has_eps=True,
             has_betas=True,
             defaults={
-                'betas': (0.95, 0.999),
-                'nesterov': True,
-                'alpha_0': 1.0,
+                'alpha_schedule': 'cosine',
                 'alpha_min': 0.1,
                 'k_decay': 3.0,
-                'rms_scale': 0.2,
             },
         ),
         OptimInfo(

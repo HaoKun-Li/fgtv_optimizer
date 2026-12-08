@@ -33,8 +33,9 @@ torchrun --standalone --nnodes=1 --nproc_per_node="$NPROC" train.py \
     --opt fgtv \
     --lr "$LR" \
     --momentum 0.95 \
-    --opt-betas 0.95 0.999 \
+    --opt-betas 0.9 0.999 \
     --weight-decay 0.05 \
+    --opt-kwargs alpha_schedule=cosine alpha_min=0.1 k_decay=3.0 \
     --sched cosine \
     --warmup-epochs 20 \
     --warmup-lr 2e-6 \

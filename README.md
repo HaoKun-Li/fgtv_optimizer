@@ -148,17 +148,24 @@ The paper reports results in full precision. Mixed precision can be enabled with
 
 | Hyperparameter | Value |
 |----------------|-------|
-| Momentum `beta_1` (Nesterov) | 0.95 |
-| Second-moment decay `beta_2` | 0.999 |
-| Initial orthogonal weight `alpha_0` | 1.0 |
+| Momentum `beta_1` (Nesterov, fused branch) | 0.95 (`--momentum`) |
+| Second-moment decay `beta_2` | 0.999 (`--opt-betas 0.9 0.999`, second value) |
+| AdamW fallback `beta_1` | 0.9 (first value of `--opt-betas`, only used for 1D parameters) |
+| Initial orthogonal weight `alpha_0` | 1.0 (fixed in the code) |
 | Final orthogonal weight `alpha_min` | 0.1 |
 | Cosine curvature `k` | 3.0 (from scratch), 0.5 (fine-tuning) |
-| RMS alignment `s` | 0.2 |
+| RMS alignment `s` | 0.2 (fixed in the code) |
+| Adaptive-branch LR ratio `eta_a / eta_m` | 1.0 (`adamw_lr_ratio`) |
 | Newton–Schulz steps / coefficients | 5 / `quintic` |
 | Weight decay | 0.05 (classification, detection), 0.01 (segmentation) |
 
 > **Note:** timm's command-line parser defaults `--momentum` to `0.9`. The scripts pass
 > `--momentum 0.95` explicitly; keep this flag when writing your own commands.
+>
+> `FgTV` is the behavior-preserving rename of the research implementation that was called
+> `AdaMuonAdam` during experimentation. `timm.optim.fgtv` and `timm.optim.adamuonadam` are
+> the same code with only identifier names changed; `adamuonadam` is kept for backwards
+> compatibility.
 
 ## Using FgTV directly
 
@@ -173,14 +180,14 @@ epochs = 300
 
 optimizer = FgTV(
     model.parameters(),
-    lr=2e-3,                 # eta_m
+    lr=2e-3,                  # eta_m (orthogonal branch)
+    adamw_lr_ratio=1.0,       # eta_a = lr * adamw_lr_ratio
     weight_decay=0.05,
-    momentum=0.95,           # beta_1 (Nesterov)
-    betas=(0.95, 0.999),     # beta_1, beta_2
-    alpha_0=1.0,
+    momentum=0.95,            # beta_1 of the fused branches
+    betas=(0.9, 0.999),       # beta_1 of the AdamW fallback, beta_2
+    alpha_schedule='cosine',
     alpha_min=0.1,
     k_decay=3.0,
-    rms_scale=0.2,
     total_steps=len(loader) * epochs,
 )
 
@@ -193,7 +200,8 @@ for epoch in range(epochs):
 ```
 
 `FgTV` is also available through timm's factory, which automatically excludes 1D parameters
-(biases and normalization weights) from the orthogonal branch:
+(biases and normalization weights) from the orthogonal branch and sends them to an
+AdamW/NAdamW fallback:
 
 ```python
 from timm.optim import create_optimizer_v2
@@ -204,15 +212,15 @@ optimizer = create_optimizer_v2(
     lr=2e-3,
     weight_decay=0.05,
     momentum=0.95,
+    betas=(0.9, 0.999),
     total_steps=len(loader) * epochs,
 )
 ```
 
 When training with timm's `train.py`, the total number of iterations is injected
-automatically, so `total_steps` does not need to be specified manually. If `total_steps` is
-never provided, FgTV falls back to a constant `alpha = alpha_0` (with a warning) instead of
-the time-varying schedule, which is useful for quick smoke tests but not for reproducing the
-paper.
+automatically, so `total_steps` does not need to be specified manually. For standalone use,
+`total_steps` (or a per-group `total_steps` entry) must be provided; the cosine schedule needs
+the horizon `T`.
 
 Fine-tuning uses a slower transition (`k = 0.5`):
 
@@ -226,7 +234,8 @@ python train.py ... --opt fgtv --opt-kwargs k_decay=0.5
 fgtv_optimizer/
 ├── timm/                          # vendored timm with the FgTV optimizer
 │   └── optim/
-│       ├── fgtv.py                # FgTV implementation (Algorithm 1)
+│       ├── fgtv.py                # FgTV (renamed AdaMuonAdam, same implementation)
+│       ├── adamuonadam.py         # original research name, kept unchanged
 │       ├── muon.py                # Newton–Schulz and parameter routing helpers
 │       └── _optim_factory.py      # registers `--opt fgtv`
 ├── train.py                       # timm training entry point (+ total-step injection)
