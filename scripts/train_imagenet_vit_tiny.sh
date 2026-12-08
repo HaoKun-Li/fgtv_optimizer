@@ -17,15 +17,23 @@ OUTPUT="${OUTPUT:-./output/fgtv_vit_tiny_imagenet}"
 NPROC="${NPROC:-8}"
 GLOBAL_BATCH_SIZE="${GLOBAL_BATCH_SIZE:-1024}"
 BATCH_SIZE="${BATCH_SIZE:-$((GLOBAL_BATCH_SIZE / NPROC))}"
+PYTHON_BIN="${PYTHON:-python}"
 LR="${LR:-1e-3}"
 EXTRA_ARGS="${EXTRA_ARGS:-}"
+
+if ! "$PYTHON_BIN" -c "import torch, timm" >/dev/null 2>&1; then
+    echo "Error: $PYTHON_BIN cannot import torch/timm. Activate the environment first" >&2
+    echo "(e.g. conda activate fgtv) or set PYTHON=/path/to/python." >&2
+    exit 1
+fi
+
 
 if [ "$BATCH_SIZE" -lt 1 ]; then
     echo "GLOBAL_BATCH_SIZE ($GLOBAL_BATCH_SIZE) must be >= NPROC ($NPROC)" >&2
     exit 1
 fi
 
-torchrun --standalone --nnodes=1 --nproc_per_node="$NPROC" train.py \
+"$PYTHON_BIN" -m torch.distributed.run --standalone --nnodes=1 --nproc_per_node="$NPROC" train.py \
     --model vit_tiny_patch16_224 \
     --data-dir "$DATA_DIR" \
     --input-size 3 224 224 \
