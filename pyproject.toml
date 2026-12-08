@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fgtv-optimizer"
+version = "0.1.0"
+description = "FgTV: Frequency-Guided Time-Varying Optimizer for training Vision Transformers"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+keywords = ["pytorch", "optimizer", "vision-transformer", "image-classification"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "torch>=2.1",
+    "torchvision",
+    "numpy",
+    "pyyaml",
+    "pillow",
+    "huggingface_hub>=0.17.0",
+    "safetensors>=0.2",
+]
+
+[project.optional-dependencies]
+train = ["tensorboard", "tqdm"]
+test = ["pytest", "pytest-timeout", "expecttest"]
+
+[tool.setuptools.packages.find]
+include = ["timm*"]
+
+[tool.setuptools.package-data]
+timm = ["py.typed", "**/*.json", "**/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

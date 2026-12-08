@@ -1,0 +1,40 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Environments
+.venv/
+venv/
+env/
+
+# Training artifacts
+output/
+logs/
+runs/
+*.pth
+*.pt
+*.ckpt
+*.pth.tar
+*.log
+
+# Datasets
+data/
+datasets/
+tiny-imagenet-200/
+imagenet/
+val/
+
+# Tooling
+.idea/
+.vscode/
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store

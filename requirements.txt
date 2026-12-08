@@ -1,0 +1,8 @@
+torch>=2.1
+torchvision
+numpy
+pyyaml
+pillow
+huggingface_hub>=0.17.0
+safetensors>=0.2
+tensorboard
