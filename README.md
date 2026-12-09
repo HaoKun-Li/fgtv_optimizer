@@ -39,6 +39,23 @@ Top-1 accuracy (%) from the paper, all models trained from scratch:
 | AdaMuon   | 66.63 | 74.10 | 65.00 | 80.10 |
 | **FgTV**  | **67.37** | **74.11** | **67.18** | **80.69** |
 
+### Reproduction notes
+
+300-epoch ViT-Tiny/16 on TinyImageNet (4 GPUs × 32 = global batch 128, seed 42,
+identical augmentation and schedule):
+
+| Config | Final top-1 |
+|--------|------------:|
+| `beta_1 = 0.95`, `beta_2 = 0.999` (paper text) | 65.27 |
+| `beta_1 = 0.9`, `beta_2 = 0.95` (released experiment scripts) | **66.83** |
+| Paper | **67.37** |
+
+The two configurations are identical up to ~epoch 250; the gap appears only in
+the final ~50 epochs, when the adaptive branch dominates. On ImageNet
+ViT-Tiny/16, the paper-text values reproduce the reported 74.11% (74.106% in our
+run). The training scripts therefore use dataset-specific beta values, as
+documented below.
+
 ## Installation
 
 Python 3.9+ and PyTorch 2.1+ are required.
@@ -146,18 +163,26 @@ The paper reports results in full precision. Mixed precision can be enabled with
 
 ### Training hyperparameters
 
-| Hyperparameter | Value |
-|----------------|-------|
-| Momentum `beta_1` (Nesterov, fused branch) | 0.95 (`--momentum`) |
-| Second-moment decay `beta_2` | 0.999 (`--opt-betas 0.9 0.999`, second value) |
-| AdamW fallback `beta_1` | 0.9 (first value of `--opt-betas`, only used for 1D parameters) |
-| Initial orthogonal weight `alpha_0` | 1.0 (fixed in the code) |
-| Final orthogonal weight `alpha_min` | 0.1 |
-| Cosine curvature `k` | 3.0 (from scratch), 0.5 (fine-tuning) |
-| RMS alignment `s` | 0.2 (fixed in the code) |
-| Adaptive-branch LR ratio `eta_a / eta_m` | 1.0 (`adamw_lr_ratio`) |
-| Newton–Schulz steps / coefficients | 5 / `quintic` |
-| Weight decay | 0.05 (classification, detection), 0.01 (segmentation) |
+| Hyperparameter | TinyImageNet | ImageNet |
+|----------------|--------------|----------|
+| Momentum `beta_1` (Nesterov, fused branch) | 0.9 (`--momentum`) | 0.95 (`--momentum`) |
+| Second-moment decay `beta_2` | 0.95 (`--opt-betas 0.9 0.95`) | 0.999 (`--opt-betas 0.9 0.999`) |
+| AdamW fallback `beta_1` | 0.9 (first value of `--opt-betas`, 1D parameters only) | 0.9 (same) |
+| Initial orthogonal weight `alpha_0` | 1.0 (fixed in the code) | 1.0 |
+| Final orthogonal weight `alpha_min` | 0.1 | 0.1 |
+| Cosine curvature `k` | 3.0 (from scratch), 0.5 (fine-tuning) | 3.0 / 0.5 |
+| RMS alignment `s` | 0.2 (fixed in the code) | 0.2 |
+| Adaptive-branch LR ratio `eta_a / eta_m` | 1.0 (`adamw_lr_ratio`) | 1.0 |
+| Newton–Schulz steps / coefficients | 5 / `quintic` | 5 / `quintic` |
+| Weight decay | 0.05 (classification, detection), 0.01 (segmentation) | same |
+
+> **Why dataset-specific betas?** The paper text lists `beta_1 = 0.95`,
+> `beta_2 = 0.999`. Our controlled 300-epoch runs show that on TinyImageNet the
+> released experimental configuration (`beta_1 = 0.9`, `beta_2 = 0.95`) reaches
+> 66.83%, while the paper-text values reach 65.27% (see *Reproduction notes*
+> above). On ImageNet, the paper-text values are the ones that reproduce the
+> reported 74.11%. The scripts pass these values explicitly because timm defaults
+> `--momentum` to 0.9 and the optimizer defaults to `betas=(0.9, 0.95)`.
 
 ## Using FgTV directly
 
@@ -175,8 +200,8 @@ optimizer = FgTV(
     lr=2e-3,                  # eta_m (orthogonal branch)
     adamw_lr_ratio=1.0,       # eta_a = lr * adamw_lr_ratio
     weight_decay=0.05,
-    momentum=0.95,            # beta_1 of the fused branches
-    betas=(0.9, 0.999),       # beta_1 of the AdamW fallback, beta_2
+    momentum=0.95,            # beta_1 (paper text; TinyImageNet uses 0.9)
+    betas=(0.9, 0.999),       # fallback beta_1, beta_2 (TinyImageNet: 0.9, 0.95)
     alpha_schedule='cosine',
     alpha_min=0.1,
     k_decay=3.0,
@@ -203,8 +228,8 @@ optimizer = create_optimizer_v2(
     'fgtv',
     lr=2e-3,
     weight_decay=0.05,
-    momentum=0.95,
-    betas=(0.9, 0.999),
+    momentum=0.95,        # TinyImageNet: 0.9
+    betas=(0.9, 0.999),   # TinyImageNet: (0.9, 0.95)
     total_steps=len(loader) * epochs,
 )
 ```

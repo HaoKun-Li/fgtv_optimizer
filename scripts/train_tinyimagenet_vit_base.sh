@@ -39,8 +39,8 @@ fi
     --batch-size "$BATCH_SIZE" \
     --opt fgtv \
     --lr "$LR" \
-    --momentum 0.95 \
-    --opt-betas 0.9 0.999 \
+    --momentum 0.9 \
+    --opt-betas 0.9 0.95 \
     --weight-decay 0.05 \
     --opt-kwargs alpha_schedule=cosine alpha_min=0.1 k_decay=3.0 \
     --sched cosine \
